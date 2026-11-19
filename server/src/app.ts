@@ -1,0 +1,35 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import { env } from './lib/env';
+import { errorHandler } from './middleware/error';
+import { authRouter } from './routes/auth';
+import { healthHandler } from './routes/health';
+import { usersRouter } from './routes/users';
+
+export const app = express();
+
+app.use(
+  cors({
+    origin: env.CLIENT_ORIGIN,
+    credentials: true,
+  }),
+);
+app.use(express.json());
+app.use(cookieParser());
+
+app.get('/health', healthHandler);
+app.get('/api/health', healthHandler);
+app.use('/api/auth', authRouter);
+app.use('/api/users', usersRouter);
+
+app.use((_request, response) => {
+  response.status(404).json({
+    error: {
+      code: 'NOT_FOUND',
+      message: 'Маршрут не найден',
+    },
+  });
+});
+
+app.use(errorHandler);
