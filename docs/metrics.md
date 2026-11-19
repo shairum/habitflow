@@ -1,0 +1,21 @@
+﻿# Метрики HabitFlow
+
+Замеры выполняются на production-сборке. Для Lighthouse используется mobile preset,
+итоговое значение — медиана трёх прогонов. Ре-рендеры считаются в React Profiler.
+
+| Этап                     | Дата       | Bundle JS, gzip           | FCP, с | LCP, с | Ре-рендеры | Комментарий                                                                                  |
+| ------------------------ | ---------- | ------------------------- | ------ | ------ | ---------- | -------------------------------------------------------------------------------------------- |
+| 0. Каркас                | 2026-11-19 | 82,80 KB JS + 3,90 KB CSS | 0,8    | 0,8    | —          | Production preview, Lighthouse: Performance 100, Accessibility 91, Best Practices 96, SEO 91 |
+| 1. Auth/Users            | —          | —                         | —      | —      | —          | —                                                                                            |
+| 2. Habits CRUD           | —          | —                         | —      | —      | —          | —                                                                                            |
+| 3. Stats/Achievements    | —          | —                         | —      | —      | —          | —                                                                                            |
+| 4. Router/Layout         | —          | —                         | —      | —      | —          | —                                                                                            |
+| 5. Auth pages            | —          | —                         | —      | —      | —          | —                                                                                            |
+| 6. Dashboard             | —          | —                         | —      | —      | —          | —                                                                                            |
+| 7. Habits + modals       | —          | —                         | —      | —      | —          | —                                                                                            |
+| 8. Habit Detail          | —          | —                         | —      | —      | —          | —                                                                                            |
+| 9. Stats                 | —          | —                         | —      | —      | —          | —                                                                                            |
+| 10. Profile/Settings/404 | —          | —                         | —      | —      | —          | —                                                                                            |
+| 11. Telegram bot         | —          | —                         | —      | —      | —          | —                                                                                            |
+| 12. Deploy/CI            | —          | —                         | —      | —      | —          | —                                                                                            |
+| 13. UX test              | —          | —                         | —      | —      | —          | —                                                                                            |
