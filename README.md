@@ -170,6 +170,22 @@ habitflow/
 Для локального входа установите `VITE_DEV_AUTH=true` в `client/.env` и
 нажмите «Войти в dev-режиме» на странице регистрации или входа.
 
+## Этап 5
+
+Сделано:
+
+- страницы регистрации и входа с двумя блоками и CTA;
+- Telegram Login Widget при заданном `VITE_TELEGRAM_BOT_USERNAME`;
+- dev-вход как локальный fallback;
+- модалка «Создать профиль» при `isNew = true`;
+- сохранение имени, часового пояса и языка через `PATCH /users/me`;
+- редиректы на `/` после входа и регистрации;
+- повторный вход не показывает модалку профиля.
+
+Для реального Telegram-входа укажите `VITE_TELEGRAM_BOT_USERNAME` в `client/.env`,
+настройте домен в BotFather и положите `TELEGRAM_BOT_TOKEN` в `server/.env`.
+Для локальной проверки достаточно `VITE_DEV_AUTH=true`.
+
 ## Запуск
 
 Требуется Node.js 20.19+ (рекомендуется 22 LTS).
@@ -206,7 +222,8 @@ API: http://localhost:3000/api/health
 `client/.env`:
 
 - `VITE_API_URL` — базовый путь API, по умолчанию `/api`;
-- `VITE_DEV_AUTH` — dev-вход без Telegram.
+- `VITE_DEV_AUTH` — dev-вход без Telegram;
+- `VITE_TELEGRAM_BOT_USERNAME` — username бота для Telegram Login Widget.
 
 `server/.env`:
 
@@ -226,4 +243,4 @@ API: http://localhost:3000/api/health
 
 ## Следующий этап
 
-Этап 5: страницы регистрации, входа и модалка регистрации.
+Этап 6: Dashboard с KPI, привычками на сегодня и активностью за неделю.
