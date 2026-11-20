@@ -150,6 +150,26 @@ habitflow/
 для `top-habits` дополнительно `limit` (по умолчанию 5). Ответы достижений —
 массивы `[{ id, unlocked, unlockedAt?, progress? }]`.
 
+## Этап 4
+
+Сделано:
+
+- роутинг с публичными, приватными и nested modal-маршрутами;
+- `ProtectedRoute` с редиректом неавторизованных на `/register`;
+- адаптивный layout: Sidebar на desktop, BottomNav на mobile;
+- `AuthProvider` на TanStack Query + Zustand и hook `useAuth`;
+- dev-вход по флагу `VITE_DEV_AUTH`;
+- `QueryState` для loading/error/empty;
+- i18n RU/EN с сохранением языка;
+- темы light/dark/system с сохранением в localStorage.
+
+Маршруты: `/`, `/habits`, `/habits/:id`, `/stats`, `/profile`, `/settings`,
+`/register`, `/login`, `/404`. Модалки: `/habits/new`, `/habits/:id/edit`,
+`/profile/edit`.
+
+Для локального входа установите `VITE_DEV_AUTH=true` в `client/.env` и
+нажмите «Войти в dev-режиме» на странице регистрации или входа.
+
 ## Запуск
 
 Требуется Node.js 20.19+ (рекомендуется 22 LTS).
@@ -206,4 +226,4 @@ API: http://localhost:3000/api/health
 
 ## Следующий этап
 
-Этап 4: фронт-каркас, роутинг, layout, auth и темы.
+Этап 5: страницы регистрации, входа и модалка регистрации.

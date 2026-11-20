@@ -22,6 +22,11 @@
     font-family: 'Inter', system-ui, sans-serif;
   }
 
+  .dark body {
+    background-color: theme('colors.surface.low');
+    color: theme('colors.neutral.100');
+  }
+
   #root {
     min-height: 100vh;
   }
