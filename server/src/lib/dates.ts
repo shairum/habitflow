@@ -35,6 +35,29 @@ export function todayInTimeZone(timeZone: string, now = new Date()): string {
   return dateInTimeZone(now, timeZone);
 }
 
+export function timeInTimeZone(value: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(value);
+
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? '';
+
+  return `${part('hour')}:${part('minute')}`;
+}
+
+export function daysBetween(from: string, to: string): number {
+  const [fromYear, fromMonth, fromDay] = from.split('-').map(Number);
+  const [toYear, toMonth, toDay] = to.split('-').map(Number);
+  const fromUtc = Date.UTC(fromYear, fromMonth - 1, fromDay);
+  const toUtc = Date.UTC(toYear, toMonth - 1, toDay);
+
+  return Math.round((toUtc - fromUtc) / 86_400_000);
+}
+
 export function weekdayIndex(date: string): number {
   const [year, month, day] = date.split('-').map(Number);
   const utcDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay();

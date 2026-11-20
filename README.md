@@ -122,6 +122,34 @@ habitflow/
 и `sort` (`streak_desc`, `streak_asc`, `createdAt_desc`, `createdAt_asc`,
 `title_asc`, `title_desc`).
 
+## Этап 3
+
+Сделано:
+
+- KPI для главной и активность за текущую неделю;
+- статистика за week/month/year с динамикой относительно предыдущего периода;
+- timeline по дням или месяцам, категории и топ привычек;
+- движок 37 достижений с идемпотентной записью `UserAchievement`;
+- последние достижения для профиля;
+- unit-тесты стриков и достижений.
+
+### API этапа 3
+
+| Метод | Путь                       | Назначение                             |
+| ----- | -------------------------- | -------------------------------------- |
+| GET   | `/api/stats/kpi`           | KPI главной: привычки, сегодня, неделя |
+| GET   | `/api/stats/activity`      | Активность за текущую неделю по дням   |
+| GET   | `/api/stats/overview`      | Общий прогресс и динамика за период    |
+| GET   | `/api/stats/timeline`      | Точки прогресса по дням или месяцам    |
+| GET   | `/api/stats/categories`    | Доли выполнений по категориям          |
+| GET   | `/api/stats/top-habits`    | Топ привычек по проценту выполнения    |
+| GET   | `/api/achievements`        | Все 37 достижений с прогрессом         |
+| GET   | `/api/achievements/recent` | 4 достижения для профиля               |
+
+Для статистики используются `period=week|month|year` и `date=YYYY-MM-DD`;
+для `top-habits` дополнительно `limit` (по умолчанию 5). Ответы достижений —
+массивы `[{ id, unlocked, unlockedAt?, progress? }]`.
+
 ## Запуск
 
 Требуется Node.js 20.19+ (рекомендуется 22 LTS).
@@ -147,6 +175,7 @@ API: http://localhost:3000/api/health
 | `npm run build`        | сборка клиента и сервера     |
 | `npm run lint`         | ESLint во всех пакетах       |
 | `npm run typecheck`    | TypeScript без сборки        |
+| `npm test`             | Unit-тесты сервера           |
 | `npm run format`       | Prettier                     |
 | `npm run format:check` | проверка форматирования      |
 
@@ -177,4 +206,4 @@ API: http://localhost:3000/api/health
 
 ## Следующий этап
 
-Этап 3: статистика, графики и достижения.
+Этап 4: фронт-каркас, роутинг, layout, auth и темы.
