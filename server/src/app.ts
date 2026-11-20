@@ -4,6 +4,9 @@ import express from 'express';
 import { env } from './lib/env';
 import { errorHandler } from './middleware/error';
 import { authRouter } from './routes/auth';
+import { habitsRouter } from './routes/habits';
+import { logsRouter } from './routes/logs';
+import { notesRouter } from './routes/notes';
 import { healthHandler } from './routes/health';
 import { usersRouter } from './routes/users';
 
@@ -22,6 +25,9 @@ app.get('/health', healthHandler);
 app.get('/api/health', healthHandler);
 app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/habits', habitsRouter);
+app.use('/api/logs', logsRouter);
+app.use('/api/notes', notesRouter);
 
 app.use((_request, response) => {
   response.status(404).json({
