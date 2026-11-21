@@ -13,7 +13,7 @@
 | 4. Router/Layout         | 2026-11-20 | 139,41 KB JS + 5,48 KB CSS | 0,08   | 0,08   | —          | Production preview локально; роутинг, auth, i18n и темы                                            |
 | 5. Auth pages            | 2026-11-20 | 141,84 KB JS + 5,80 KB CSS | 0,08   | 0,11   | —          | Production preview; страницы auth и модалка профиля, DOMContentLoaded 51 мс                        |
 | 6. Dashboard             | 2026-11-21 | 270,21 KB JS + 6,18 KB CSS | 0,10   | 0,13   | 1          | Production preview; optimistic toggle, memo строки, Recharts                                       |
-| 7. Habits + modals       | —          | —                          | —      | —      | —          | —                                                                                                  |
+| 7. Habits + modals       | 2026-11-21 | 315,37 KB JS + 6,51 KB CSS | 0,11   | 0,14   | —          | Создание через UI — 64 мс локально; фильтры, пагинация, формы                                      |
 | 8. Habit Detail          | —          | —                          | —      | —      | —          | —                                                                                                  |
 | 9. Stats                 | —          | —                          | —      | —      | —          | —                                                                                                  |
 | 10. Profile/Settings/404 | —          | —                          | —      | —      | —          | —                                                                                                  |

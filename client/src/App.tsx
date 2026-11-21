@@ -1,7 +1,8 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+﻿import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
 import { ProtectedRoute, PublicOnlyRoute } from './components/auth/RouteGuards';
 import { AppLayout } from './components/layout/AppLayout';
+import { HabitFormModal } from './components/habits/HabitFormModal';
 import { PlaceholderModal } from './components/layout/PlaceholderModal';
 import { useTheme } from './hooks/useTheme';
 import DashboardPage from './pages/DashboardPage';
@@ -46,10 +47,10 @@ export default function App() {
         >
           <Route index element={<DashboardPage />} />
           <Route path="habits" element={<HabitsPage />}>
-            <Route path="new" element={<PlaceholderModal kind="habit" />} />
+            <Route path="new" element={<HabitFormModal />} />
           </Route>
           <Route path="habits/:id" element={<HabitDetailPage />}>
-            <Route path="edit" element={<PlaceholderModal kind="habit" />} />
+            <Route path="edit" element={<HabitFormModal />} />
           </Route>
           <Route path="stats" element={<StatsPage />} />
           <Route path="profile" element={<ProfilePage />}>
