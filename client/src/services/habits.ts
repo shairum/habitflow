@@ -1,5 +1,11 @@
 ﻿import { api } from './api';
-import type { Habit, HabitFormPayload, HabitListResponse } from '../types/habits';
+import type {
+  Habit,
+  HabitFormPayload,
+  HabitListResponse,
+  HabitLog,
+  HabitNote,
+} from '../types/habits';
 
 export type HabitListQuery = {
   page: number;
@@ -51,4 +57,21 @@ export function archiveHabit(id: number) {
 
 export function unarchiveHabit(id: number) {
   return api.post<{ habit: Habit }>(`/habits/${id}/unarchive`);
+}
+
+export function getHabitLogs(id: number, from: string, to: string) {
+  const params = new URLSearchParams({ from, to });
+  return api.get<{ items: HabitLog[] }>(`/habits/${id}/logs?${params.toString()}`);
+}
+
+export function getHabitNotes(id: number) {
+  return api.get<{ items: HabitNote[] }>(`/habits/${id}/notes`);
+}
+
+export function createHabitNote(id: number, text: string) {
+  return api.post<{ note: HabitNote }>(`/habits/${id}/notes`, { text });
+}
+
+export function deleteHabitNote(id: number) {
+  return api.delete<void>(`/notes/${id}`);
 }

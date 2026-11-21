@@ -36,3 +36,20 @@ export type HabitFormPayload = {
   reminderEnabled: boolean;
   reminderTime: string | null;
 };
+
+export type HabitLog = {
+  id: number;
+  habitId: number;
+  date: string;
+  status: string;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type HabitNote = {
+  id: number;
+  habitId: number;
+  text: string;
+  createdAt: string;
+};

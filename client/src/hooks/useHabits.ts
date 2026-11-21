@@ -1,10 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+﻿import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   archiveHabit,
   createHabit,
   deleteHabit,
   getHabit,
+  getHabitLogs,
+  getHabitNotes,
+  createHabitNote,
+  deleteHabitNote,
   listHabits,
   unarchiveHabit,
   updateHabit,
@@ -70,5 +74,39 @@ export function useArchiveHabit() {
     mutationFn: ({ id, archived }: { id: number; archived: boolean }) =>
       archived ? archiveHabit(id) : unarchiveHabit(id),
     onSuccess: () => invalidateHabitData(queryClient),
+  });
+}
+
+export function useHabitLogs(id: number | undefined, from: string, to: string) {
+  return useQuery({
+    queryKey: ['habits', 'logs', id, from, to],
+    queryFn: () => getHabitLogs(id!, from, to),
+    enabled: id !== undefined,
+  });
+}
+
+export function useHabitNotes(id: number | undefined) {
+  return useQuery({
+    queryKey: ['habits', 'notes', id],
+    queryFn: () => getHabitNotes(id!),
+    enabled: id !== undefined,
+  });
+}
+
+export function useCreateHabitNote(id: number | undefined) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (text: string) => createHabitNote(id!, text),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['habits', 'notes', id] }),
+  });
+}
+
+export function useDeleteHabitNote(id: number | undefined) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (noteId: number) => deleteHabitNote(noteId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['habits', 'notes', id] }),
   });
 }
