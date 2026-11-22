@@ -15,7 +15,7 @@ HabitFlow — веб-приложение для планирования и т�
 - Иконки: Phosphor Icons
 - Локализация: i18next, react-i18next
 - Сервер: Node.js, Express, TypeScript
-- БД: Prisma, SQLite
+- БД: Prisma, PostgreSQL
 - Бот: grammY
 - CI: GitHub Actions
 
@@ -64,7 +64,7 @@ habitflow/
 
 Сделано:
 
-- Prisma-схема User / Habit / HabitLog / Note / UserAchievement и SQLite;
+- Prisma-схема User / Habit / HabitLog / Note / UserAchievement и PostgreSQL;
 - авторизация через Telegram Login Widget и безопасный dev-вход;
 - JWT в httpOnly-cookie на 7 дней;
 - профиль пользователя: чтение, обновление, удаление с подтверждением;
@@ -277,15 +277,22 @@ Telegram Login Widget, а не через dev-аккаунт, и отправи�
 
 ## Запуск
 
-Требуется Node.js 20.19+ (рекомендуется 22 LTS).
+Требуется Node.js 20.19+ (рекомендуется 22 LTS) и Docker Desktop для локальной
+PostgreSQL.
 
 ```powershell
+docker compose up -d postgres
 npm install
 Copy-Item client/.env.example client/.env
 Copy-Item server/.env.example server/.env
 npm run prisma:migrate -w server
 npm run dev
 ```
+
+Локальная PostgreSQL из `docker-compose.yml` доступна на порту `5433`
+(внутри контейнера — стандартный `5432`), чтобы не конфликтовать с уже
+установленным PostgreSQL. Данные хранятся в Docker volume
+`habitflow_habitflow-postgres`.
 
 Клиент: http://localhost:5173
 API: http://localhost:3000/api/health
