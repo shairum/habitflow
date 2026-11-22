@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://habitflow-zwld.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
