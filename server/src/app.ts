@@ -1,4 +1,4 @@
-import cookieParser from 'cookie-parser';
+﻿import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import { env } from './lib/env';
@@ -9,6 +9,7 @@ import { habitsRouter } from './routes/habits';
 import { logsRouter } from './routes/logs';
 import { notesRouter } from './routes/notes';
 import { statsRouter } from './routes/stats';
+import { telegramRouter } from './routes/telegram';
 import { healthHandler } from './routes/health';
 import { usersRouter } from './routes/users';
 
@@ -32,6 +33,8 @@ app.use('/api/logs', logsRouter);
 app.use('/api/notes', notesRouter);
 app.use('/api/stats', statsRouter);
 app.use('/api/achievements', achievementsRouter);
+app.use('/telegram', telegramRouter);
+app.use('/api/telegram', telegramRouter);
 
 app.use((_request, response) => {
   response.status(404).json({

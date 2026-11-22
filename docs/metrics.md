@@ -17,6 +17,6 @@
 | 8. Habit Detail          | 2026-11-21 | 320,92 KB JS + 6,74 KB CSS | 0,13   | 0,17   | —          | Календарь: API логов — 6 мс; detail, заметки, архив                                                |
 | 9. Stats                 | 2026-11-21 | 324,31 KB JS + 6,83 KB CSS | 0,12   | 0,15   | —          | Production preview; периоды, графики Recharts, категории и топ                                     |
 | 10. Profile/Settings/404 | 2026-11-22 | 331,90 KB JS + 6,98 KB CSS | 0,12   | 0,14   | —          | Production preview; профиль, достижения, настройки                                                 |
-| 11. Telegram bot         | —          | —                          | —      | —      | —          | —                                                                                                  |
+| 11. Telegram bot         | 2026-11-22 | 331,90 KB JS + 6,98 KB CSS | 0,12   | 0,14   | —          | Webhook 200/401 проверен; scheduler раз в 60 с; реальная отправка требует HTTPS                    |
 | 12. Deploy/CI            | —          | —                          | —      | —      | —          | —                                                                                                  |
 | 13. UX test              | —          | —                          | —      | —      | —          | —                                                                                                  |

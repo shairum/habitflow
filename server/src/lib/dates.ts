@@ -1,4 +1,4 @@
-const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+﻿const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export function isDateString(value: string): boolean {
   const match = DATE_PATTERN.exec(value);
@@ -41,12 +41,14 @@ export function timeInTimeZone(value: Date, timeZone: string): string {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
+    hourCycle: 'h23',
   }).formatToParts(value);
 
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((item) => item.type === type)?.value ?? '';
 
-  return `${part('hour')}:${part('minute')}`;
+  const hour = part('hour') === '24' ? '00' : part('hour');
+  return `${hour}:${part('minute')}`;
 }
 
 export function daysBetween(from: string, to: string): number {

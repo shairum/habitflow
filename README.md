@@ -253,6 +253,28 @@ KPI и график обновляются после успешной мута�
 Удаление привычки реализовано на странице «Мои привычки» в этапе 7:
 кнопка удаления открывает ConfirmDialog и вызывает `DELETE /habits/:id`.
 
+## Этап 11
+
+Сделано:
+
+- webhook `POST /telegram/webhook` и `POST /api/telegram/webhook`;
+- команды `/start` (сохраняет `chatId`) и `/stop` (очищает `chatId`);
+- проверка `X-Telegram-Bot-Api-Secret-Token`;
+- `node-cron` каждую минуту: время в TZ пользователя, только запланированные
+  на сегодня привычки, глобальный флаг уведомлений и тихие часы;
+- группировка всех напоминаний пользователя в одно сообщение;
+- отправка только при заполненном `chatId`.
+
+Для реальной проверки нужен публичный HTTPS-URL. После него webhook
+регистрируется так (токен и секрет не коммитятся):
+
+```text
+https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<host>/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>
+```
+
+Чтобы `chatId` привязался, пользователь должен войти в HabitFlow через
+Telegram Login Widget, а не через dev-аккаунт, и отправить боту `/start`.
+
 ## Запуск
 
 Требуется Node.js 20.19+ (рекомендуется 22 LTS).
@@ -310,4 +332,4 @@ API: http://localhost:3000/api/health
 
 ## Следующий этап
 
-Этап 11: Telegram-бот и напоминания.
+Этап 12: адаптив, Lighthouse, Docker, CI/CD и деплой.
