@@ -1,16 +1,16 @@
 import { ArrowRight, CheckCircle, ShieldCheck, TelegramLogo } from '@phosphor-icons/react';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { TIMEZONES } from '../../data/timezones';
 import { useAuth } from '../../hooks/useAuth';
-import { devAuthEnabled, telegramBotUsername } from '../../services/auth';
-import type { TelegramAuthPayload } from '../../types/auth';
-import { Logo } from '../layout/Logo';
+import { devAuthEnabled } from '../../services/auth';
+import { ApiError } from '../../services/api';
 import { Button } from '../ui/Button';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
-import { TelegramLoginButton } from './TelegramLoginButton';
+import { Logo } from '../layout/Logo';
 
 type AuthMode = 'register' | 'login';
 
@@ -18,32 +18,62 @@ type AuthPageProps = {
   mode: AuthMode;
 };
 
+type Language = 'ru' | 'en';
+
 export function AuthPage({ mode }: AuthPageProps) {
-  const { t } = useTranslation();
-  const { login, loginWithTelegram, isLoggingIn } = useAuth();
+  const { t, i18n } = useTranslation();
+  const { login, register, loginDev, isLoggingIn } = useAuth();
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
   const isRegister = mode === 'register';
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [timezone, setTimezone] = useState(
+    Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Moscow',
+  );
+  const [language, setLanguage] = useState<Language>(i18n.language === 'en' ? 'en' : 'ru');
+  const [error, setError] = useState<string | null>(null);
 
-  const handleTelegramAuth = useCallback(
-    async (payload: TelegramAuthPayload) => {
-      setError(null);
+  const timezones = [...new Set([timezone, ...TIMEZONES])].sort();
 
-      try {
-        await loginWithTelegram(payload);
-        navigate('/', { replace: true });
-      } catch {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+
+    if (isRegister && password !== confirmPassword) {
+      setError(t('auth.passwordMismatch'));
+      return;
+    }
+
+    try {
+      if (isRegister) {
+        await register({
+          username,
+          password,
+          displayName,
+          timezone,
+          language,
+        });
+      } else {
+        await login({ username, password });
+      }
+      navigate('/', { replace: true });
+    } catch (caught) {
+      if (caught instanceof ApiError) {
+        const fieldError = Object.values(caught.fields ?? {})[0]?.[0];
+        setError(fieldError ?? caught.message);
+      } else {
         setError(t('common.errorText'));
       }
-    },
-    [loginWithTelegram, navigate, t],
-  );
+    }
+  }
 
   async function handleDevLogin() {
     setError(null);
 
     try {
-      await login();
+      await loginDev();
       navigate('/', { replace: true });
     } catch {
       setError(t('common.errorText'));
@@ -76,7 +106,7 @@ export function AuthPage({ mode }: AuthPageProps) {
             </p>
 
             <ul className="mt-8 space-y-4">
-              {[t('auth.noPassword'), t('auth.progress'), t('auth.telegramSoon')].map((item) => (
+              {[t('auth.secureAccount'), t('auth.progress'), t('auth.reminders')].map((item) => (
                 <li
                   key={item}
                   className="flex items-start gap-3 text-sm text-neutral-600 dark:text-neutral-300"
@@ -113,63 +143,146 @@ export function AuthPage({ mode }: AuthPageProps) {
                 {isRegister ? t('auth.registerCardText') : t('auth.loginCardText')}
               </p>
 
-              {telegramBotUsername ? (
-                <TelegramLoginButton onAuth={handleTelegramAuth} disabled={isLoggingIn} />
-              ) : null}
+              <form className="space-y-4" onSubmit={handleSubmit}>
+                {isRegister ? (
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-semibold">
+                      {t('auth.displayName')}
+                    </span>
+                    <input
+                      value={displayName}
+                      onChange={(event) => setDisplayName(event.target.value)}
+                      maxLength={50}
+                      required
+                      placeholder={t('auth.displayNamePlaceholder')}
+                      className="h-11 w-full rounded-control border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-primary-400 dark:focus:ring-primary-700/30"
+                    />
+                  </label>
+                ) : null}
+
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold">{t('auth.username')}</span>
+                  <input
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    required
+                    autoComplete="username"
+                    minLength={3}
+                    maxLength={30}
+                    pattern="[A-Za-z0-9_]+"
+                    placeholder={t('auth.usernamePlaceholder')}
+                    className="h-11 w-full rounded-control border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-primary-400 dark:focus:ring-primary-700/30"
+                  />
+                  <span className="mt-1 block text-[11px] text-neutral-400 dark:text-neutral-500">
+                    {t('auth.usernameHint')}
+                  </span>
+                </label>
+
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold">{t('auth.password')}</span>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                    maxLength={72}
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    placeholder={t('auth.passwordPlaceholder')}
+                    className="h-11 w-full rounded-control border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-primary-400 dark:focus:ring-primary-700/30"
+                  />
+                  {isRegister ? (
+                    <span className="mt-1 block text-[11px] text-neutral-400 dark:text-neutral-500">
+                      {t('auth.passwordHint')}
+                    </span>
+                  ) : null}
+                </label>
+
+                {isRegister ? (
+                  <>
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-semibold">
+                        {t('auth.confirmPassword')}
+                      </span>
+                      <input
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                        required
+                        maxLength={72}
+                        autoComplete="new-password"
+                        className="h-11 w-full rounded-control border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-primary-400 dark:focus:ring-primary-700/30"
+                      />
+                    </label>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="mb-1.5 block text-sm font-semibold">
+                          {t('auth.timezone')}
+                        </span>
+                        <select
+                          value={timezone}
+                          onChange={(event) => setTimezone(event.target.value)}
+                          className="h-11 w-full rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                        >
+                          {timezones.map((item) => (
+                            <option key={item} value={item}>
+                              {item}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="block">
+                        <span className="mb-1.5 block text-sm font-semibold">
+                          {t('auth.language')}
+                        </span>
+                        <select
+                          value={language}
+                          onChange={(event) => setLanguage(event.target.value as Language)}
+                          className="h-11 w-full rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                        >
+                          <option value="ru">{t('settings.languageRu')}</option>
+                          <option value="en">{t('settings.languageEn')}</option>
+                        </select>
+                      </label>
+                    </div>
+                  </>
+                ) : null}
+
+                {error ? (
+                  <p
+                    className="rounded-control bg-danger-100 px-3 py-2 text-sm text-danger-700 dark:bg-danger-700/20 dark:text-danger-100"
+                    role="alert"
+                  >
+                    {error}
+                  </p>
+                ) : null}
+
+                <Button type="submit" className="w-full" disabled={isLoggingIn}>
+                  {isLoggingIn
+                    ? t('common.loading')
+                    : isRegister
+                      ? t('auth.createAccount')
+                      : t('auth.signIn')}
+                  <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                </Button>
+              </form>
 
               {devAuthEnabled ? (
-                <div className={telegramBotUsername ? 'mt-3' : ''}>
+                <div className="mt-5 border-t border-neutral-200 pt-4 dark:border-neutral-800">
                   <Button
+                    type="button"
+                    variant="secondary"
                     className="w-full"
-                    variant={telegramBotUsername ? 'secondary' : 'primary'}
                     onClick={handleDevLogin}
                     disabled={isLoggingIn}
                   >
                     <TelegramLogo size={18} weight="fill" aria-hidden="true" />
-                    {isLoggingIn ? t('common.loading') : t('auth.devLogin')}
-                    <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                    {t('auth.devLogin')}
                   </Button>
-                  <p className="mt-3 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+                  <p className="mt-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
                     {t('auth.devHint')}
                   </p>
                 </div>
-              ) : null}
-
-              {!telegramBotUsername && !devAuthEnabled ? (
-                <div className="rounded-control border border-dashed border-neutral-300 p-4 text-sm leading-6 text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
-                  {t('auth.telegramUnavailable')} {t('auth.telegramSoon')}
-                </div>
-              ) : null}
-
-              {isRegister ? (
-                <ol className="mt-6 space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-                  {[t('auth.registerStep1'), t('auth.registerStep2'), t('auth.registerStep3')].map(
-                    (step, index) => (
-                      <li
-                        key={step}
-                        className="flex gap-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400"
-                      >
-                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary-50 text-xs font-bold text-primary-700 dark:bg-primary-700/30 dark:text-primary-100">
-                          {index + 1}
-                        </span>
-                        {step}
-                      </li>
-                    ),
-                  )}
-                </ol>
-              ) : (
-                <p className="mt-5 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-                  {t('auth.loginNoPassword')}
-                </p>
-              )}
-
-              {error ? (
-                <p
-                  className="mt-3 rounded-control bg-danger-100 px-3 py-2 text-sm text-danger-700 dark:bg-danger-700/20 dark:text-danger-100"
-                  role="alert"
-                >
-                  {error}
-                </p>
               ) : null}
 
               <div className="mt-6 border-t border-neutral-200 pt-5 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">

@@ -1,8 +1,7 @@
-import { Link, Outlet } from 'react-router-dom';
+﻿import { Link, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../hooks/useAuth';
-import { ProfileSetupModal } from '../auth/ProfileSetupModal';
 import { Avatar } from './Avatar';
 import { BottomNav } from './BottomNav';
 import { Logo } from './Logo';
@@ -34,7 +33,6 @@ export function AppLayout() {
       </div>
 
       <BottomNav />
-      <ProfileSetupModal />
     </div>
   );
 }

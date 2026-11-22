@@ -1,16 +1,16 @@
 import { createContext, useContext } from 'react';
-import type { AuthResponse, TelegramAuthPayload, User } from '../types/auth';
+import type { AuthResponse, LoginPayload, RegisterPayload, User } from '../types/auth';
 
 export type AuthContextValue = {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  isNewUser: boolean;
-  login: () => Promise<AuthResponse>;
-  loginWithTelegram: (payload: TelegramAuthPayload) => Promise<AuthResponse>;
+  login: (payload: LoginPayload) => Promise<AuthResponse>;
+  register: (payload: RegisterPayload) => Promise<AuthResponse>;
+  loginDev: () => Promise<AuthResponse>;
   logout: () => Promise<void>;
-  completeProfile: () => void;
   updateUser: (user: User) => void;
+  refreshUser: () => Promise<void>;
   isLoggingIn: boolean;
   isLoggingOut: boolean;
 };

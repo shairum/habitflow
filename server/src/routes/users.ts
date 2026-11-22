@@ -1,12 +1,17 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { prisma } from '../db/prisma';
 import { parseOrThrow } from '../lib/errors';
 import { COOKIE_NAME, clearCookieOptions } from '../lib/jwt';
 import { toPublicUser } from '../lib/serializers';
 import { authRequired } from '../middleware/auth';
+import { createTelegramLinkCode } from '../services/telegram-link';
 import { deleteUserSchema, updateUserSchema } from '../schemas/users';
 
 export const usersRouter = Router();
+
+usersRouter.post('/me/telegram-link', authRequired, async (request, response) => {
+  response.json(await createTelegramLinkCode(request.user!.id));
+});
 
 usersRouter.get('/me', authRequired, (request, response) => {
   response.json({ user: toPublicUser(request.user!) });

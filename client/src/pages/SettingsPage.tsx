@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '../components/ui/Button';
 import { PageHeader } from '../components/ui/PageHeader';
+import { TelegramBinding } from '../components/settings/TelegramBinding';
 import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';
 import { useAuth } from '../hooks/useAuth';
 import { api } from '../services/api';
@@ -130,6 +131,7 @@ export default function SettingsPage() {
                 </div>
               </div>
             </div>
+            <TelegramBinding />
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3">

@@ -1,23 +1,19 @@
 import type { ReactNode } from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AuthContext } from '../../context/auth';
 import { authApi } from '../../services/auth';
 import { useAuthStore } from '../../store/auth';
-import type { AuthResponse, TelegramAuthPayload, User } from '../../types/auth';
+import type { AuthResponse, LoginPayload, RegisterPayload, User } from '../../types/auth';
 
 const AUTH_QUERY_KEY = ['auth', 'me'] as const;
-const PENDING_PROFILE_KEY = 'habitflow-pending-profile';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
   const clearUser = useAuthStore((state) => state.clearUser);
-  const [isNewUser, setIsNewUser] = useState(
-    () => sessionStorage.getItem(PENDING_PROFILE_KEY) === '1',
-  );
 
   const meQuery = useQuery({
     queryKey: AUTH_QUERY_KEY,
@@ -37,44 +33,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [meQuery.data, meQuery.isError, setUser, clearUser]);
 
-  const handleLoginSuccess = useCallback(
+  const handleAuthSuccess = useCallback(
     (data: AuthResponse) => {
       setUser(data.user);
-      setIsNewUser(data.isNew);
       queryClient.setQueryData(AUTH_QUERY_KEY, { user: data.user });
-      if (data.isNew) {
-        sessionStorage.setItem(PENDING_PROFILE_KEY, '1');
-      } else {
-        sessionStorage.removeItem(PENDING_PROFILE_KEY);
-      }
     },
     [queryClient, setUser],
   );
 
   const loginMutation = useMutation({
-    mutationFn: authApi.loginDev,
-    onSuccess: handleLoginSuccess,
+    mutationFn: (payload: LoginPayload) => authApi.login(payload),
+    onSuccess: handleAuthSuccess,
   });
 
-  const telegramLoginMutation = useMutation({
-    mutationFn: (payload: TelegramAuthPayload) => authApi.loginTelegram(payload),
-    onSuccess: handleLoginSuccess,
+  const registerMutation = useMutation({
+    mutationFn: (payload: RegisterPayload) => authApi.register(payload),
+    onSuccess: handleAuthSuccess,
+  });
+
+  const devMutation = useMutation({
+    mutationFn: authApi.loginDev,
+    onSuccess: handleAuthSuccess,
   });
 
   const logoutMutation = useMutation({
     mutationFn: authApi.logout,
     onSuccess: () => {
       clearUser();
-      setIsNewUser(false);
-      sessionStorage.removeItem(PENDING_PROFILE_KEY);
       queryClient.setQueryData(AUTH_QUERY_KEY, null);
     },
   });
-
-  const completeProfile = useCallback(() => {
-    setIsNewUser(false);
-    sessionStorage.removeItem(PENDING_PROFILE_KEY);
-  }, []);
 
   const updateUser = useCallback(
     (nextUser: User) => {
@@ -84,6 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient, setUser],
   );
 
+  const refreshUser = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+  }, [queryClient]);
+
   const currentUser = user ?? meQuery.data?.user ?? null;
 
   return (
@@ -92,13 +84,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: currentUser,
         isLoading: meQuery.isLoading,
         isAuthenticated: Boolean(currentUser),
-        isNewUser,
         login: loginMutation.mutateAsync,
-        loginWithTelegram: telegramLoginMutation.mutateAsync,
+        register: registerMutation.mutateAsync,
+        loginDev: devMutation.mutateAsync,
         logout: logoutMutation.mutateAsync,
-        completeProfile,
         updateUser,
-        isLoggingIn: loginMutation.isPending || telegramLoginMutation.isPending,
+        refreshUser,
+        isLoggingIn: loginMutation.isPending || registerMutation.isPending || devMutation.isPending,
         isLoggingOut: logoutMutation.isPending,
       }}
     >

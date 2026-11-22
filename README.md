@@ -1,4 +1,4 @@
-# HabitFlow
+﻿# HabitFlow
 
 HabitFlow — веб-приложение для планирования и трекинга личных привычек с напоминаниями,
 статистикой и Telegram-авторизацией.
@@ -65,7 +65,8 @@ habitflow/
 Сделано:
 
 - Prisma-схема User / Habit / HabitLog / Note / UserAchievement и PostgreSQL;
-- авторизация через Telegram Login Widget и безопасный dev-вход;
+- регистрация и вход по username/паролю, безопасный dev-вход;
+- Telegram используется только для привязки уведомлений;
 - JWT в httpOnly-cookie на 7 дней;
 - профиль пользователя: чтение, обновление, удаление с подтверждением;
 - единый формат ошибок API и валидация через zod;
@@ -73,18 +74,21 @@ habitflow/
 
 ### API этапа 1
 
-| Метод  | Путь                 | Назначение                                       |
-| ------ | -------------------- | ------------------------------------------------ |
-| GET    | `/api/health`        | Проверка доступности сервера                     |
-| POST   | `/api/auth/telegram` | Вход через Telegram или dev-вход                 |
-| GET    | `/api/auth/me`       | Текущий пользователь по cookie                   |
-| POST   | `/api/auth/logout`   | Выход, очистка cookie                            |
-| GET    | `/api/users/me`      | Профиль текущего пользователя                    |
-| PATCH  | `/api/users/me`      | Имя, часовой пояс, язык, уведомления, тихие часы |
-| DELETE | `/api/users/me`      | Удаление аккаунта и связанных данных             |
+| Метод  | Путь                          | Назначение                                       |
+| ------ | ----------------------------- | ------------------------------------------------ |
+| GET    | `/api/health`                 | Проверка доступности сервера                     |
+| POST   | `/api/auth/register`          | Регистрация по username и паролю                 |
+| POST   | `/api/auth/login`             | Вход по username и паролю                        |
+| POST   | `/api/auth/dev-login`         | Dev-вход только в development                    |
+| GET    | `/api/auth/me`                | Текущий пользователь по cookie                   |
+| POST   | `/api/auth/logout`            | Выход, очистка cookie                            |
+| GET    | `/api/users/me`               | Профиль текущего пользователя                    |
+| PATCH  | `/api/users/me`               | Имя, часовой пояс, язык, уведомления, тихие часы |
+| POST   | `/api/users/me/telegram-link` | Создать 16-символьный код привязки Telegram      |
+| DELETE | `/api/users/me`               | Удаление аккаунта и связанных данных             |
 
 Для удаления аккаунта нужно отправить `{"confirm":"подтверждаю"}`.
-При `TELEGRAM_DEV_LOGIN=true` сервер создаёт dev-пользователя без Telegram.
+При `TELEGRAM_DEV_LOGIN=true` доступен `POST /api/auth/dev-login`.
 
 ## Этап 2
 
@@ -174,17 +178,20 @@ habitflow/
 
 Сделано:
 
-- страницы регистрации и входа с двумя блоками и CTA;
-- Telegram Login Widget при заданном `VITE_TELEGRAM_BOT_USERNAME`;
-- dev-вход как локальный fallback;
-- модалка «Создать профиль» при `isNew = true`;
-- сохранение имени, часового пояса и языка через `PATCH /users/me`;
-- редиректы на `/` после входа и регистрации;
-- повторный вход не показывает модалку профиля.
+- страницы регистрации и входа по username/паролю;
+- отдельное имя, часовой пояс и язык при регистрации;
+- dev-вход только в development;
+- Telegram Login Widget удалён из входа;
+- `POST /auth/register`, `POST /auth/login`, `POST /auth/dev-login`;
+- профиль создаётся сразу, отдельной модалки `isNew` больше нет.
 
-Для реального Telegram-входа укажите `VITE_TELEGRAM_BOT_USERNAME` в `client/.env`,
-настройте домен в BotFather и положите `TELEGRAM_BOT_TOKEN` в `server/.env`.
-Для локальной проверки достаточно `VITE_DEV_AUTH=true`.
+## Привязка Telegram
+
+В настройках пользователь нажимает «Привязать Telegram». Сервер создаёт
+уникальный код из 16 символов `A-Z0-9` со сроком 15 минут. Пользователь
+открывает бота и отправляет этот код или `/start КОД`. Бот сохраняет
+`tgId` и `chatId`, после чего код удаляется. Один Telegram-аккаунт можно
+привязать только к одному пользователю. `/stop` отвязывает Telegram.
 
 ## Этап 6
 
@@ -272,8 +279,8 @@ KPI и график обновляются после успешной мута�
 https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<host>/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>
 ```
 
-Чтобы `chatId` привязался, пользователь должен войти в HabitFlow через
-Telegram Login Widget, а не через dev-аккаунт, и отправить боту `/start`.
+Чтобы `chatId` привязался, пользователь должен нажать «Привязать Telegram»
+в настройках, открыть бота и отправить 16-символьный код.
 
 ## Запуск
 
@@ -319,7 +326,7 @@ API: http://localhost:3000/api/health
 
 - `VITE_API_URL` — базовый путь API, по умолчанию `/api`;
 - `VITE_DEV_AUTH` — dev-вход без Telegram;
-- `VITE_TELEGRAM_BOT_USERNAME` — username бота для Telegram Login Widget.
+- `VITE_TELEGRAM_BOT_USERNAME` — username бота для ссылки привязки Telegram.
 
 `server/.env`:
 

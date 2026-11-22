@@ -9,20 +9,24 @@ export type User = {
   notificationsEnabled: boolean;
   quietHoursStart: string | null;
   quietHoursEnd: string | null;
+  telegramLinked: boolean;
   createdAt: string;
-};
-
-export type TelegramAuthPayload = {
-  id: number | string;
-  first_name: string;
-  last_name?: string;
-  username?: string;
-  photo_url?: string;
-  auth_date: number;
-  hash: string;
 };
 
 export type AuthResponse = {
   user: User;
   isNew: boolean;
+};
+
+export type RegisterPayload = {
+  username: string;
+  password: string;
+  displayName: string;
+  timezone: string;
+  language: 'ru' | 'en';
+};
+
+export type LoginPayload = {
+  username: string;
+  password: string;
 };

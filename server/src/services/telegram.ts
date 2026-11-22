@@ -1,4 +1,4 @@
-import { env } from '../lib/env';
+﻿import { env } from '../lib/env';
 import { prisma } from '../db/prisma';
 
 type TelegramUser = {
@@ -19,16 +19,29 @@ export type TelegramUpdate = {
 
 const COPY = {
   ru: {
-    started: 'Готово! Напоминания HabitFlow будут приходить в этот чат.',
-    stopped: 'Напоминания HabitFlow отключены. Чтобы включить снова, отправьте /start.',
-    notFound: 'Аккаунт HabitFlow не найден. Сначала войдите через Telegram на сайте HabitFlow.',
+    linked: 'Готово! Telegram привязан, напоминания HabitFlow будут приходить сюда.',
+    already: 'Этот Telegram уже привязан к аккаунту HabitFlow.',
+    invalidCode: 'Код не найден. Сгенерируйте новый код в настройках HabitFlow.',
+    expiredCode: 'Код истёк. Сгенерируйте новый код в настройках HabitFlow.',
+    promptCode:
+      'Откройте настройки HabitFlow, нажмите «Привязать Telegram» и отправьте сюда 16-символьный код.',
+    unlinked: 'Telegram отвязан. Чтобы привязать снова, сгенерируйте новый код в настройках.',
+    notLinked: 'К этому Telegram не привязан аккаунт HabitFlow.',
   },
   en: {
-    started: 'Done! HabitFlow reminders will arrive in this chat.',
-    stopped: 'HabitFlow reminders are disabled. Send /start to enable them again.',
-    notFound: 'HabitFlow account not found. Sign in with Telegram on the HabitFlow website first.',
+    linked: 'Done! Telegram is linked; HabitFlow reminders will arrive here.',
+    already: 'This Telegram is already linked to a HabitFlow account.',
+    invalidCode: 'Code not found. Generate a new code in HabitFlow settings.',
+    expiredCode: 'The code has expired. Generate a new code in HabitFlow settings.',
+    promptCode: 'Open HabitFlow settings, tap “Link Telegram” and send the 16-character code here.',
+    unlinked: 'Telegram is unlinked. Generate a new code in settings to link it again.',
+    notLinked: 'No HabitFlow account is linked to this Telegram.',
   },
 } as const;
+
+function copyFor(language?: string) {
+  return language === 'en' ? COPY.en : COPY.ru;
+}
 
 export async function sendTelegramMessage(chatId: string | number, text: string): Promise<boolean> {
   if (!env.TELEGRAM_BOT_TOKEN) {
@@ -51,6 +64,16 @@ export async function sendTelegramMessage(chatId: string | number, text: string)
   return true;
 }
 
+function parseCode(text: string): string | null {
+  const direct = /^([A-Z0-9]{16})$/i.exec(text.trim());
+  if (direct) {
+    return direct[1].toUpperCase();
+  }
+
+  const start = /^\/start(?:@\w+)?\s+([A-Z0-9]{16})$/i.exec(text.trim());
+  return start ? start[1].toUpperCase() : null;
+}
+
 export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void> {
   const message = update.message;
   const from = message?.from;
@@ -60,32 +83,86 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
     return;
   }
 
-  const command = text.split(/\s+/)[0].split('@')[0];
-  if (command !== '/start' && command !== '/stop') {
+  const code = parseCode(text);
+  const command = text.split(/\s+/)[0].split('@')[0].toLowerCase();
+
+  if (code) {
+    const user = await prisma.user.findUnique({ where: { telegramLinkCode: code } });
+    const copy = copyFor(user?.language);
+
+    if (!user || !user.telegramLinkExpiresAt || user.telegramLinkExpiresAt <= new Date()) {
+      if (user) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { telegramLinkCode: null, telegramLinkExpiresAt: null },
+        });
+      }
+      await sendTelegramMessage(message.chat.id, user ? copy.expiredCode : COPY.ru.invalidCode);
+      return;
+    }
+
+    if (user.chatId) {
+      await sendTelegramMessage(message.chat.id, copy.already);
+      return;
+    }
+
+    const other = await prisma.user.findFirst({
+      where: {
+        id: { not: user.id },
+        OR: [{ tgId: String(from.id) }, { chatId: String(message.chat.id) }],
+      },
+      select: { id: true },
+    });
+
+    if (other) {
+      await sendTelegramMessage(message.chat.id, copy.already);
+      return;
+    }
+
+    try {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          tgId: String(from.id),
+          chatId: String(message.chat.id),
+          telegramLinkCode: null,
+          telegramLinkExpiresAt: null,
+        },
+      });
+      await sendTelegramMessage(message.chat.id, copy.linked);
+    } catch {
+      await sendTelegramMessage(message.chat.id, COPY.ru.invalidCode);
+    }
     return;
   }
-
-  const user = await prisma.user.findUnique({ where: { tgId: String(from.id) } });
-
-  if (!user) {
-    await sendTelegramMessage(message.chat.id, COPY.ru.notFound);
-    return;
-  }
-
-  const copy = user.language === 'en' ? COPY.en : COPY.ru;
 
   if (command === '/start') {
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { chatId: String(message.chat.id) },
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [{ tgId: String(from.id) }, { chatId: String(message.chat.id) }],
+      },
     });
-    await sendTelegramMessage(message.chat.id, copy.started);
+    const copy = copyFor(user?.language);
+    await sendTelegramMessage(message.chat.id, user?.chatId ? copy.already : copy.promptCode);
     return;
   }
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { chatId: null },
-  });
-  await sendTelegramMessage(message.chat.id, copy.stopped);
+  if (command === '/stop') {
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [{ tgId: String(from.id) }, { chatId: String(message.chat.id) }],
+      },
+    });
+
+    if (!user) {
+      await sendTelegramMessage(message.chat.id, COPY.ru.notLinked);
+      return;
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { tgId: null, chatId: null, telegramLinkCode: null, telegramLinkExpiresAt: null },
+    });
+    await sendTelegramMessage(message.chat.id, copyFor(user.language).unlinked);
+  }
 }

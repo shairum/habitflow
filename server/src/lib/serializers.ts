@@ -1,4 +1,4 @@
-import type { User } from '@prisma/client';
+﻿import type { User } from '@prisma/client';
 
 export type PublicUser = {
   id: number;
@@ -11,6 +11,7 @@ export type PublicUser = {
   notificationsEnabled: boolean;
   quietHoursStart: string | null;
   quietHoursEnd: string | null;
+  telegramLinked: boolean;
   createdAt: Date;
 };
 
@@ -26,6 +27,7 @@ export function toPublicUser(user: User): PublicUser {
     notificationsEnabled: user.notificationsEnabled,
     quietHoursStart: user.quietHoursStart,
     quietHoursEnd: user.quietHoursEnd,
+    telegramLinked: Boolean(user.chatId),
     createdAt: user.createdAt,
   };
 }
