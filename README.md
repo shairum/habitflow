@@ -282,6 +282,29 @@ https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<host>/telegram/webho
 Чтобы `chatId` привязался, пользователь должен нажать «Привязать Telegram»
 в настройках, открыть бота и отправить 16-символьный код.
 
+## Этап 12
+
+Сделано:
+
+- Dockerfile для сервера и клиента, полный `docker-compose.yml`;
+- lazy routes и code splitting;
+- `rollup-plugin-visualizer` и команда `npm run analyze -w client`;
+- Lighthouse CI для собранного клиента;
+- проверка адаптива 390×844;
+- production-деплой: Vercel для клиента и Render для API/PostgreSQL;
+- финальные метрики и график размера main bundle.
+
+Локальный полный запуск в Docker:
+
+```powershell
+Copy-Item server/.env.example server/.env
+docker compose up --build
+```
+
+Клиент будет доступен на `http://localhost:8080`, API — на `http://localhost:3000`.
+Production: `https://habitflow-rho-seven.vercel.app` и
+`https://habitflow-zwld.onrender.com`.
+
 ## Запуск
 
 Требуется Node.js 20.19+ (рекомендуется 22 LTS) и Docker Desktop для локальной
@@ -306,17 +329,18 @@ API: http://localhost:3000/api/health
 
 ## Скрипты
 
-| Команда                | Назначение                   |
-| ---------------------- | ---------------------------- |
-| `npm run dev`          | клиент и сервер одновременно |
-| `npm run dev:client`   | только Vite                  |
-| `npm run dev:server`   | только Express               |
-| `npm run build`        | сборка клиента и сервера     |
-| `npm run lint`         | ESLint во всех пакетах       |
-| `npm run typecheck`    | TypeScript без сборки        |
-| `npm test`             | Unit-тесты сервера           |
-| `npm run format`       | Prettier                     |
-| `npm run format:check` | проверка форматирования      |
+| Команда                     | Назначение                   |
+| --------------------------- | ---------------------------- |
+| `npm run dev`               | клиент и сервер одновременно |
+| `npm run dev:client`        | только Vite                  |
+| `npm run dev:server`        | только Express               |
+| `npm run build`             | сборка клиента и сервера     |
+| `npm run analyze -w client` | визуализатор бандла          |
+| `npm run lint`              | ESLint во всех пакетах       |
+| `npm run typecheck`         | TypeScript без сборки        |
+| `npm test`                  | Unit-тесты сервера           |
+| `npm run format`            | Prettier                     |
+| `npm run format:check`      | проверка форматирования      |
 
 В пакете `server` также доступны `prisma:generate`, `prisma:migrate` и `prisma:studio`.
 
@@ -346,4 +370,4 @@ API: http://localhost:3000/api/health
 
 ## Следующий этап
 
-Этап 12: адаптив, Lighthouse, Docker, CI/CD и деплой.
+Этап 13: UX-тестирование и финальная проверка сценариев.

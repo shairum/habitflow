@@ -17,5 +17,40 @@
       timeout: 3s
       retries: 10
 
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - server/.env
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://habitflow:habitflow@postgres:5432/habitflow?schema=public
+      CLIENT_ORIGIN: http://localhost:8080
+      TELEGRAM_DEV_LOGIN: ${TELEGRAM_DEV_LOGIN:-true}
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:3000/api/health || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    restart: unless-stopped
+    ports:
+      - '8080:80'
+    depends_on:
+      server:
+        condition: service_healthy
+
 volumes:
   habitflow-postgres:

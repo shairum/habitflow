@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle, ShieldCheck, TelegramLogo } from '@phosphor-icons/react';
+﻿import { ArrowRight, CheckCircle, ShieldCheck, TelegramLogo } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -81,7 +81,7 @@ export function AuthPage({ mode }: AuthPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900 dark:bg-surface-low dark:text-neutral-100">
+    <div className="min-h-screen overflow-x-hidden bg-neutral-50 text-neutral-900 dark:bg-surface-low dark:text-neutral-100">
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-5 md:px-8">
         <header className="flex items-center justify-between gap-3">
           <Logo />
@@ -93,7 +93,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           </div>
         </header>
 
-        <div className="grid flex-1 items-center gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+        <div className="grid min-w-0 flex-1 items-center gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <section className="hidden lg:block">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
               {isRegister ? t('auth.registerEyebrow') : t('auth.loginEyebrow')}
@@ -123,8 +123,8 @@ export function AuthPage({ mode }: AuthPageProps) {
             </ul>
           </section>
 
-          <section className="mx-auto w-full max-w-md">
-            <div className="rounded-card border border-neutral-200 bg-white p-6 shadow-card sm:p-8 dark:border-neutral-800 dark:bg-surface-container">
+          <section className="mx-auto w-full min-w-0 max-w-md">
+            <div className="min-w-0 rounded-card border border-neutral-200 bg-white p-6 shadow-card sm:p-8 dark:border-neutral-800 dark:bg-surface-container">
               <div className="mb-6 flex items-start gap-3">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-control bg-primary-50 text-primary-600 dark:bg-primary-700/30 dark:text-primary-200">
                   <ShieldCheck size={23} weight="duotone" aria-hidden="true" />
@@ -143,9 +143,9 @@ export function AuthPage({ mode }: AuthPageProps) {
                 {isRegister ? t('auth.registerCardText') : t('auth.loginCardText')}
               </p>
 
-              <form className="space-y-4" onSubmit={handleSubmit}>
+              <form className="min-w-0 space-y-4" onSubmit={handleSubmit}>
                 {isRegister ? (
-                  <label className="block">
+                  <label className="block min-w-0">
                     <span className="mb-1.5 block text-sm font-semibold">
                       {t('auth.displayName')}
                     </span>
@@ -160,7 +160,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                   </label>
                 ) : null}
 
-                <label className="block">
+                <label className="block min-w-0">
                   <span className="mb-1.5 block text-sm font-semibold">{t('auth.username')}</span>
                   <input
                     value={username}
@@ -178,7 +178,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                   </span>
                 </label>
 
-                <label className="block">
+                <label className="block min-w-0">
                   <span className="mb-1.5 block text-sm font-semibold">{t('auth.password')}</span>
                   <input
                     type="password"
@@ -199,7 +199,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 
                 {isRegister ? (
                   <>
-                    <label className="block">
+                    <label className="block min-w-0">
                       <span className="mb-1.5 block text-sm font-semibold">
                         {t('auth.confirmPassword')}
                       </span>
@@ -214,15 +214,15 @@ export function AuthPage({ mode }: AuthPageProps) {
                       />
                     </label>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block">
+                    <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                      <label className="block min-w-0">
                         <span className="mb-1.5 block text-sm font-semibold">
                           {t('auth.timezone')}
                         </span>
                         <select
                           value={timezone}
                           onChange={(event) => setTimezone(event.target.value)}
-                          className="h-11 w-full rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                          className="h-11 w-full min-w-0 rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
                         >
                           {timezones.map((item) => (
                             <option key={item} value={item}>
@@ -231,14 +231,14 @@ export function AuthPage({ mode }: AuthPageProps) {
                           ))}
                         </select>
                       </label>
-                      <label className="block">
+                      <label className="block min-w-0">
                         <span className="mb-1.5 block text-sm font-semibold">
                           {t('auth.language')}
                         </span>
                         <select
                           value={language}
                           onChange={(event) => setLanguage(event.target.value as Language)}
-                          className="h-11 w-full rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                          className="h-11 w-full min-w-0 rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
                         >
                           <option value="ru">{t('settings.languageRu')}</option>
                           <option value="en">{t('settings.languageEn')}</option>

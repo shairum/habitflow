@@ -1,4 +1,4 @@
-# Метрики HabitFlow
+﻿# Метрики HabitFlow
 
 Замеры выполняются на production-сборке. Для этапа 0 использован Lighthouse mobile;
 для UI-этапов FCP/LCP снимаются в production preview через headless Edge без троттлинга.
@@ -18,5 +18,13 @@
 | 9. Stats                 | 2026-11-21 | 324,31 KB JS + 6,83 KB CSS | 0,12   | 0,15   | —          | Production preview; периоды, графики Recharts, категории и топ                                     |
 | 10. Profile/Settings/404 | 2026-11-22 | 331,90 KB JS + 6,98 KB CSS | 0,12   | 0,14   | —          | Production preview; профиль, достижения, настройки                                                 |
 | 11. Telegram bot         | 2026-11-22 | 331,90 KB JS + 6,98 KB CSS | 0,12   | 0,14   | —          | Webhook 200/401 проверен; scheduler раз в 60 с; реальная отправка требует HTTPS                    |
-| 12. Deploy/CI            | —          | —                          | —      | —      | —          | —                                                                                                  |
+| 12. Deploy/CI            | 2026-11-23 | 133,33 KB JS + 7,03 KB CSS | 0,8    | 3,4    | —          | Lighthouse Performance 92; main chunk после code splitting; lazy chart 117,28 KB                   |
 | 13. UX test              | —          | —                          | —      | —      | —          | —                                                                                                  |
+
+```mermaid
+xychart-beta
+    title "Main JS gzip, KB"
+    x-axis [0, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    y-axis "KB" 0 --> 350
+    line [82.8, 139.4, 141.8, 270.2, 315.4, 320.9, 324.3, 331.9, 331.9, 133.3]
+```

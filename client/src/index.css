@@ -1,4 +1,4 @@
-@import '@fontsource/inter/400.css';
+﻿@import '@fontsource/inter/400.css';
 @import '@fontsource/inter/500.css';
 @import '@fontsource/inter/600.css';
 @import '@fontsource/inter/700.css';
@@ -13,9 +13,16 @@
     text-rendering: optimizeLegibility;
   }
 
+  select,
+  input,
+  textarea {
+    max-width: 100%;
+  }
+
   body {
     margin: 0;
     min-width: 320px;
+    overflow-x: hidden;
     min-height: 100vh;
     background-color: theme('colors.neutral.50');
     color: theme('colors.neutral.900');
