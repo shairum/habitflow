@@ -74,7 +74,11 @@ export const api = {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   },
-  delete<T>(path: string, options?: RequestInit) {
-    return request<T>(path, { ...options, method: 'DELETE' });
+  delete<T>(path: string, body?: unknown, options?: RequestInit) {
+    return request<T>(path, {
+      ...options,
+      method: 'DELETE',
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   },
 };

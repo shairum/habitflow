@@ -3,7 +3,8 @@
 import { ProtectedRoute, PublicOnlyRoute } from './components/auth/RouteGuards';
 import { AppLayout } from './components/layout/AppLayout';
 import { HabitFormModal } from './components/habits/HabitFormModal';
-import { PlaceholderModal } from './components/layout/PlaceholderModal';
+import { AchievementsModal } from './components/profile/AchievementsModal';
+import { ProfileEditModal } from './components/profile/ProfileEditModal';
 import { useTheme } from './hooks/useTheme';
 import DashboardPage from './pages/DashboardPage';
 import HabitDetailPage from './pages/HabitDetailPage';
@@ -54,7 +55,8 @@ export default function App() {
           </Route>
           <Route path="stats" element={<StatsPage />} />
           <Route path="profile" element={<ProfilePage />}>
-            <Route path="edit" element={<PlaceholderModal kind="profile" />} />
+            <Route path="edit" element={<ProfileEditModal />} />
+            <Route path="achievements" element={<AchievementsModal />} />
           </Route>
           <Route path="settings" element={<SettingsPage />} />
         </Route>

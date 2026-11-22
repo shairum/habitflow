@@ -1,74 +1,239 @@
-import { Bell, Palette, SignOut, Translate } from '@phosphor-icons/react';
+﻿import { Bell, Database, FloppyDisk, Palette, Trash } from '@phosphor-icons/react';
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 
 import { Button } from '../components/ui/Button';
-import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 import { PageHeader } from '../components/ui/PageHeader';
 import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';
 import { useAuth } from '../hooks/useAuth';
+import { api } from '../services/api';
+import type { User } from '../types/auth';
+
+type UpdateProfilePayload = {
+  notificationsEnabled?: boolean;
+  quietHoursStart?: string | null;
+  quietHoursEnd?: string | null;
+  language?: 'ru' | 'en';
+};
 
 export default function SettingsPage() {
-  const { t } = useTranslation();
-  const { logout, isLoggingOut } = useAuth();
-  const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+  const { user, updateUser } = useAuth();
+  const [notifications, setNotifications] = useState(user?.notificationsEnabled ?? true);
+  const [quietStart, setQuietStart] = useState(user?.quietHoursStart ?? '');
+  const [quietEnd, setQuietEnd] = useState(user?.quietHoursEnd ?? '');
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  async function handleLogout() {
-    await logout();
-    navigate('/login', { replace: true });
+  const updateMutation = useMutation({
+    mutationFn: (payload: UpdateProfilePayload) => api.patch<{ user: User }>('/users/me', payload),
+    onSuccess: (data) => {
+      updateUser(data.user);
+      setMessage(t('settings.saved'));
+      setError(null);
+    },
+    onError: () => setError(t('common.errorText')),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => api.delete<void>('/users/me', { confirm }),
+    onSuccess: () => {
+      window.location.assign('/register');
+    },
+    onError: () => setDeleteError(t('settings.deleteError')),
+  });
+
+  function handleSave() {
+    setMessage(null);
+    setError(null);
+
+    if (Boolean(quietStart) !== Boolean(quietEnd)) {
+      setError(t('settings.quietError'));
+      return;
+    }
+
+    updateMutation.mutate({
+      notificationsEnabled: notifications,
+      quietHoursStart: quietStart || null,
+      quietHoursEnd: quietEnd || null,
+    });
+  }
+
+  function handleLanguage(language: 'ru' | 'en') {
+    void i18n.changeLanguage(language);
+    localStorage.setItem('habitflow-language', language);
+    updateMutation.mutate({ language });
   }
 
   return (
     <div className="space-y-6">
       <PageHeader title={t('settings.title')} description={t('settings.subtitle')} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-card border border-neutral-200 bg-white p-6 shadow-card dark:border-neutral-800 dark:bg-surface-container">
-          <div className="flex items-center gap-3">
-            <Palette size={21} className="text-primary-500" aria-hidden="true" />
-            <h2 className="text-base font-semibold">{t('settings.appearance')}</h2>
-          </div>
-          <div className="mt-5 space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-sm font-medium text-neutral-600 dark:text-neutral-300">
-                {t('settings.theme')}
-              </span>
-              <ThemeSwitcher />
+      <section className="rounded-card border border-neutral-200 bg-white p-5 shadow-card dark:border-neutral-800 dark:bg-surface-container">
+        <div className="flex items-start gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-control bg-primary-50 text-primary-600 dark:bg-primary-700/30 dark:text-primary-200">
+            <Bell size={20} weight="duotone" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold">{t('settings.notificationsTitle')}</h2>
+                <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                  {t('settings.notificationsSubtitle')}
+                </p>
+              </div>
+              <label className="flex cursor-pointer items-center gap-2">
+                <span className="sr-only">{t('settings.notificationsDescription')}</span>
+                <input
+                  type="checkbox"
+                  checked={notifications}
+                  onChange={(event) => {
+                    setNotifications(event.target.checked);
+                    updateMutation.mutate({ notificationsEnabled: event.target.checked });
+                  }}
+                  className="peer sr-only"
+                />
+                <span className="relative h-6 w-11 rounded-full bg-neutral-200 transition peer-checked:bg-primary-500 dark:bg-neutral-700">
+                  <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5" />
+                </span>
+              </label>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <span className="flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-300">
-                <Translate size={16} aria-hidden="true" />
-                {t('settings.language')}
-              </span>
-              <LanguageSwitcher />
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-card border border-neutral-200 bg-white p-6 shadow-card dark:border-neutral-800 dark:bg-surface-container">
-          <div className="flex items-center gap-3">
-            <Bell size={21} className="text-primary-500" aria-hidden="true" />
-            <h2 className="text-base font-semibold">{t('settings.account')}</h2>
-          </div>
-          <p className="mt-4 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-            {t('settings.notifications')}
-          </p>
-          <div className="mt-5 border-t border-neutral-200 pt-4 dark:border-neutral-800">
-            <p className="text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-              {t('settings.accountText')}
+            <p className="mt-1 text-xs text-neutral-400 dark:text-neutral-500">
+              {t('settings.notificationsDescription')}
             </p>
-            <Button
-              variant="danger"
-              className="mt-3"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-            >
-              <SignOut size={16} aria-hidden="true" />
-              {isLoggingOut ? t('common.loading') : t('common.logout')}
-            </Button>
+
+            <div className="mt-4 rounded-control border border-neutral-100 p-3 dark:border-neutral-800">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium">{t('settings.quietHours')}</p>
+                  <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">
+                    {t('settings.quietHoursHint')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="time"
+                    value={quietStart}
+                    onChange={(event) => setQuietStart(event.target.value)}
+                    className="h-9 rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                  />
+                  <span className="text-xs text-neutral-400">—</span>
+                  <input
+                    type="time"
+                    value={quietEnd}
+                    onChange={(event) => setQuietEnd(event.target.value)}
+                    className="h-9 rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
-        </section>
-      </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+          {message ? (
+            <span className="text-xs font-semibold text-success-600">{message}</span>
+          ) : null}
+          {error ? (
+            <span className="text-xs text-danger-600 dark:text-danger-400">{error}</span>
+          ) : null}
+          <Button
+            type="button"
+            className="h-9 px-3 text-xs"
+            onClick={handleSave}
+            disabled={updateMutation.isPending}
+          >
+            <FloppyDisk size={15} aria-hidden="true" />
+            {updateMutation.isPending ? t('common.loading') : t('settings.save')}
+          </Button>
+        </div>
+      </section>
+
+      <section className="rounded-card border border-neutral-200 bg-white p-5 shadow-card dark:border-neutral-800 dark:bg-surface-container">
+        <div className="flex items-start gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-control bg-primary-50 text-primary-600 dark:bg-primary-700/30 dark:text-primary-200">
+            <Palette size={20} weight="duotone" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-semibold">{t('settings.appearance')}</h2>
+            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+              {t('settings.appearanceDescription')}
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-control border border-neutral-100 p-3 dark:border-neutral-800">
+                <p className="text-sm font-medium">{t('settings.theme')}</p>
+                <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">
+                  {t('settings.themeDescription')}
+                </p>
+                <div className="mt-3">
+                  <ThemeSwitcher />
+                </div>
+              </div>
+              <div className="rounded-control border border-neutral-100 p-3 dark:border-neutral-800">
+                <p className="text-sm font-medium">{t('settings.language')}</p>
+                <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">
+                  {t('settings.languageDescription')}
+                </p>
+                <select
+                  value={user?.language === 'en' ? 'en' : 'ru'}
+                  onChange={(event) => handleLanguage(event.target.value as 'ru' | 'en')}
+                  className="mt-3 h-9 w-full rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                >
+                  <option value="ru">{t('settings.languageRu')}</option>
+                  <option value="en">{t('settings.languageEn')}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-card border border-danger-200 bg-white p-5 shadow-card dark:border-danger-700/40 dark:bg-surface-container">
+        <div className="flex items-start gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-control bg-danger-100 text-danger-600 dark:bg-danger-700/20 dark:text-danger-100">
+            <Database size={20} weight="duotone" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-semibold">{t('settings.data')}</h2>
+            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+              {t('settings.dataSubtitle')}
+            </p>
+            <div className="mt-4 rounded-control border border-danger-100 bg-danger-50/50 p-3 dark:border-danger-700/30 dark:bg-danger-700/10">
+              <p className="text-sm font-semibold text-danger-700 dark:text-danger-100">
+                {t('settings.deleteAccount')}
+              </p>
+              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                {t('settings.deleteAccountText')}
+              </p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <input
+                  value={confirm}
+                  onChange={(event) => setConfirm(event.target.value)}
+                  placeholder={t('settings.deleteConfirm')}
+                  className="h-9 min-w-0 flex-1 rounded-control border border-danger-200 bg-white px-3 text-xs outline-none focus:border-danger-500 dark:border-danger-700/50 dark:bg-neutral-800"
+                />
+                <Button
+                  variant="danger"
+                  className="h-9 px-3 text-xs"
+                  disabled={confirm.trim() !== 'подтверждаю' || deleteMutation.isPending}
+                  onClick={() => {
+                    setDeleteError(null);
+                    deleteMutation.mutate();
+                  }}
+                >
+                  <Trash size={15} aria-hidden="true" />
+                  {deleteMutation.isPending ? t('common.loading') : t('settings.deleteButton')}
+                </Button>
+              </div>
+              {deleteError ? (
+                <p className="mt-2 text-xs text-danger-600 dark:text-danger-400">{deleteError}</p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
