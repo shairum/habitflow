@@ -45,6 +45,13 @@ export default function ProfilePage() {
   const habits = habitsQuery.data?.items ?? [];
   const totalDone = habits.reduce((sum, habit) => sum + habit.totalDone, 0);
   const bestStreak = habits.reduce((best, habit) => Math.max(best, habit.bestStreak), 0);
+  const telegramHandle = user?.telegramUsername
+    ? `@${user.telegramUsername}`
+    : user?.telegramLinked
+      ? t('profile.telegramLinked')
+      : user?.username
+        ? `@${user.username}`
+        : '—';
 
   return (
     <div className="space-y-6">
@@ -66,17 +73,11 @@ export default function ProfilePage() {
             <h2 className="text-xl font-bold tracking-tight">
               {user?.displayName ?? t('common.appName')}
             </h2>
-            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              {user?.username ? `@${user.username}` : 'Telegram'}
-            </p>
+            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{telegramHandle}</p>
             <p className="mt-3 text-xs text-neutral-400 dark:text-neutral-500">
               {t('profile.memberSince', { date: memberSince })}
             </p>
           </div>
-          <Link to="/profile/edit" className={buttonClass('secondary')}>
-            <PencilSimple size={16} aria-hidden="true" />
-            {t('profile.edit')}
-          </Link>
         </div>
       </section>
 
@@ -173,10 +174,7 @@ export default function ProfilePage() {
           </Link>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <AccountBlock
-            label={t('profile.telegramProfile')}
-            value={user?.username ? `@${user.username}` : (user?.displayName ?? '—')}
-          />
+          <AccountBlock label={t('profile.telegramProfile')} value={telegramHandle} />
           <AccountBlock label={t('profile.registrationDate')} value={memberSince} />
           <AccountBlock label={t('profile.timezone')} value={user?.timezone ?? '—'} />
           <AccountBlock

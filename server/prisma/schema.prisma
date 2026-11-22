@@ -16,6 +16,7 @@ model User {
   lastName              String?   @map("last_name")
   displayName           String    @map("display_name")
   chatId                String?   @unique @map("chat_id")
+  telegramUsername      String?   @map("telegram_username")
   telegramLinkCode      String?   @unique @map("telegram_link_code")
   telegramLinkExpiresAt DateTime? @map("telegram_link_expires_at")
   timezone              String    @default("Europe/Moscow")

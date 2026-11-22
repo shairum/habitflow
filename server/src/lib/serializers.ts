@@ -12,6 +12,7 @@ export type PublicUser = {
   quietHoursStart: string | null;
   quietHoursEnd: string | null;
   telegramLinked: boolean;
+  telegramUsername: string | null;
   createdAt: Date;
 };
 
@@ -28,6 +29,7 @@ export function toPublicUser(user: User): PublicUser {
     quietHoursStart: user.quietHoursStart,
     quietHoursEnd: user.quietHoursEnd,
     telegramLinked: Boolean(user.chatId),
+    telegramUsername: user.telegramUsername,
     createdAt: user.createdAt,
   };
 }

@@ -125,6 +125,7 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
         data: {
           tgId: String(from.id),
           chatId: String(message.chat.id),
+          telegramUsername: from.username ?? null,
           telegramLinkCode: null,
           telegramLinkExpiresAt: null,
         },
@@ -143,6 +144,12 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
       },
     });
     const copy = copyFor(user?.language);
+    if (user?.chatId) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { telegramUsername: from.username ?? null },
+      });
+    }
     await sendTelegramMessage(message.chat.id, user?.chatId ? copy.already : copy.promptCode);
     return;
   }
@@ -161,7 +168,13 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { tgId: null, chatId: null, telegramLinkCode: null, telegramLinkExpiresAt: null },
+      data: {
+        tgId: null,
+        chatId: null,
+        telegramUsername: null,
+        telegramLinkCode: null,
+        telegramLinkExpiresAt: null,
+      },
     });
     await sendTelegramMessage(message.chat.id, copyFor(user.language).unlinked);
   }

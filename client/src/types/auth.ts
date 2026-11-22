@@ -10,6 +10,7 @@ export type User = {
   quietHoursStart: string | null;
   quietHoursEnd: string | null;
   telegramLinked: boolean;
+  telegramUsername: string | null;
   createdAt: string;
 };
 
