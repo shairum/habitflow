@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/Button';
 import { PageHeader } from '../components/ui/PageHeader';
 import { TelegramBinding } from '../components/settings/TelegramBinding';
-import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../hooks/useTheme';
 import { api } from '../services/api';
 import type { User } from '../types/auth';
 
@@ -21,6 +21,7 @@ type UpdateProfilePayload = {
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
   const { user, updateUser } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [notifications, setNotifications] = useState(user?.notificationsEnabled ?? true);
   const [quietStart, setQuietStart] = useState(user?.quietHoursStart ?? '');
   const [quietEnd, setQuietEnd] = useState(user?.quietHoursEnd ?? '');
@@ -104,8 +105,16 @@ export default function SettingsPage() {
                   }}
                   className="peer sr-only"
                 />
-                <span className="relative h-6 w-11 rounded-full bg-neutral-200 transition peer-checked:bg-primary-500 dark:bg-neutral-700">
-                  <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5" />
+                <span
+                  className={`relative h-6 w-11 rounded-full transition ${
+                    notifications ? 'bg-primary-500' : 'bg-neutral-200 dark:bg-neutral-700'
+                  }`}
+                >
+                  <span
+                    className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                      notifications ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
                 </span>
               </label>
             </div>
@@ -121,20 +130,29 @@ export default function SettingsPage() {
                     {t('settings.quietHoursHint')}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="time"
-                    value={quietStart}
-                    onChange={(event) => setQuietStart(event.target.value)}
-                    className="h-9 rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
-                  />
-                  <span className="text-xs text-neutral-400">—</span>
-                  <input
-                    type="time"
-                    value={quietEnd}
-                    onChange={(event) => setQuietEnd(event.target.value)}
-                    className="h-9 rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
-                  />
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <label className="min-w-0">
+                    <span className="mb-1 block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                      {t('settings.quietStart')}
+                    </span>
+                    <input
+                      type="time"
+                      value={quietStart}
+                      onChange={(event) => setQuietStart(event.target.value)}
+                      className="h-9 w-full min-w-0 rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                    />
+                  </label>
+                  <label className="min-w-0">
+                    <span className="mb-1 block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                      {t('settings.quietEnd')}
+                    </span>
+                    <input
+                      type="time"
+                      value={quietEnd}
+                      onChange={(event) => setQuietEnd(event.target.value)}
+                      className="h-9 w-full min-w-0 rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                    />
+                  </label>
                 </div>
               </div>
             </div>
@@ -176,9 +194,15 @@ export default function SettingsPage() {
                 <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">
                   {t('settings.themeDescription')}
                 </p>
-                <div className="mt-3">
-                  <ThemeSwitcher />
-                </div>
+                <select
+                  value={theme}
+                  onChange={(event) => setTheme(event.target.value as 'light' | 'dark' | 'system')}
+                  className="mt-3 h-9 w-full rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                >
+                  <option value="light">{t('settings.themeLight')}</option>
+                  <option value="dark">{t('settings.themeDark')}</option>
+                  <option value="system">{t('settings.themeSystem')}</option>
+                </select>
               </div>
               <div className="rounded-control border border-neutral-100 p-3 dark:border-neutral-800">
                 <p className="text-sm font-medium">{t('settings.language')}</p>
@@ -188,7 +212,7 @@ export default function SettingsPage() {
                 <select
                   value={user?.language === 'en' ? 'en' : 'ru'}
                   onChange={(event) => handleLanguage(event.target.value as 'ru' | 'en')}
-                  className="mt-3 h-9 w-full rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
+                  className="mt-3 h-9 w-40 max-w-full rounded-control border border-neutral-200 bg-white px-2 text-xs outline-none focus:border-primary-500 dark:border-neutral-700 dark:bg-neutral-800"
                 >
                   <option value="ru">{t('settings.languageRu')}</option>
                   <option value="en">{t('settings.languageEn')}</option>
