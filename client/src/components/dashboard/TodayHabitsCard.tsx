@@ -61,7 +61,10 @@ const TodayHabitRow = memo(function TodayHabitRow({ habit, onToggle }: TodayHabi
         </span>
       </Link>
 
-      <span className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-warning-700 sm:flex dark:text-warning-500">
+      <span
+        className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-warning-700 sm:flex dark:text-warning-500"
+        title={t('dashboard.streak', { count: habit.streak })}
+      >
         <Flame size={14} weight="fill" aria-hidden="true" />
         {habit.streak}
       </span>

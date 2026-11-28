@@ -91,9 +91,16 @@ export default function SettingsPage() {
                 <input
                   type="checkbox"
                   checked={notifications}
+                  disabled={updateMutation.isPending}
+                  aria-label={t('settings.notificationsDescription')}
                   onChange={(event) => {
-                    setNotifications(event.target.checked);
-                    updateMutation.mutate({ notificationsEnabled: event.target.checked });
+                    const next = event.target.checked;
+                    const previous = notifications;
+                    setNotifications(next);
+                    updateMutation.mutate(
+                      { notificationsEnabled: next },
+                      { onError: () => setNotifications(previous) },
+                    );
                   }}
                   className="peer sr-only"
                 />

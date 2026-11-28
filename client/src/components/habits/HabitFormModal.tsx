@@ -145,16 +145,32 @@ export function HabitFormModal() {
         {isEdit && habitQuery.isLoading ? (
           <p className="mt-8 text-sm text-neutral-500">{t('query.loading')}</p>
         ) : (
-          <form className="mt-6 space-y-5" onSubmit={handleSubmit(onSubmit)}>
+          <form
+            className="mt-6 space-y-5"
+            onSubmit={handleSubmit(onSubmit)}
+            aria-label={isEdit ? t('habitForm.editTitle') : t('habitForm.newTitle')}
+          >
+            <p className="text-xs text-neutral-400 dark:text-neutral-500">
+              {t('habitForm.requiredHint')}
+            </p>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold">{t('habitForm.title')}</span>
+              <span className="mb-1.5 block text-sm font-semibold">
+                {t('habitForm.title')} <span className="text-danger-500">*</span>
+              </span>
               <input
                 {...register('title')}
                 autoFocus
                 maxLength={100}
+                aria-required="true"
+                aria-invalid={Boolean(errors.title)}
                 placeholder={t('habitForm.titlePlaceholder')}
                 className="h-11 w-full rounded-control border border-neutral-200 bg-white px-3 text-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-primary-400 dark:focus:ring-primary-700/30"
               />
+              {!errors.title ? (
+                <span className="mt-1 block text-[11px] text-neutral-400 dark:text-neutral-500">
+                  {t('habitForm.titleHint')}
+                </span>
+              ) : null}
               {errors.title ? (
                 <span className="mt-1 block text-xs text-danger-600 dark:text-danger-400">
                   {t('habitForm.titleError')}
@@ -163,9 +179,12 @@ export function HabitFormModal() {
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold">{t('habitForm.category')}</span>
+              <span className="mb-1.5 block text-sm font-semibold">
+                {t('habitForm.category')} <span className="text-danger-500">*</span>
+              </span>
               <select
                 {...register('category')}
+                aria-required="true"
                 className="h-11 w-full rounded-control border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-800 dark:focus:border-primary-400 dark:focus:ring-primary-700/30"
               >
                 {HABIT_CATEGORIES.map((category) => (
@@ -180,7 +199,7 @@ export function HabitFormModal() {
               <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2 text-sm font-semibold">
                   <CalendarCheck size={18} className="text-primary-500" aria-hidden="true" />
-                  {t('habitForm.days')}
+                  {t('habitForm.days')} <span className="text-danger-500">*</span>
                 </span>
                 <button
                   type="button"
@@ -214,6 +233,9 @@ export function HabitFormModal() {
                   );
                 })}
               </div>
+              <span className="mt-1 block text-[11px] text-neutral-400 dark:text-neutral-500">
+                {t('habitForm.daysHint')}
+              </span>
               {errors.daysOfWeek ? (
                 <span className="mt-1 block text-xs text-danger-600 dark:text-danger-400">
                   {t('habitForm.daysError')}

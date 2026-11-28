@@ -1,10 +1,11 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CategoryStatsCard } from '../components/stats/CategoryStatsCard';
 import { OverallProgressCard } from '../components/stats/OverallProgressCard';
 import { StatsTimelineCard } from '../components/stats/StatsTimelineCard';
 import { StatsToolbar } from '../components/stats/StatsToolbar';
+import { StreakSummaryCard } from '../components/stats/StreakSummaryCard';
 import { TopHabitsCard } from '../components/stats/TopHabitsCard';
 import { PageHeader } from '../components/ui/PageHeader';
 import { useAuth } from '../hooks/useAuth';
@@ -30,6 +31,7 @@ export default function StatsPage() {
         onDateChange={setDate}
       />
 
+      <StreakSummaryCard />
       <OverallProgressCard period={period} date={date} />
       <StatsTimelineCard period={period} date={date} />
 

@@ -1,4 +1,4 @@
-import { CaretDown, GearSix, SignOut, UserCircle } from '@phosphor-icons/react';
+import { CaretDown, GearSix, SignOut } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -59,18 +59,9 @@ export function ProfileMenu() {
             </p>
           </div>
           <Link
-            to="/profile"
-            onClick={() => setOpen(false)}
-            className={buttonClass('ghost', 'mt-1 w-full justify-start px-2.5 text-sm')}
-            role="menuitem"
-          >
-            <UserCircle size={17} aria-hidden="true" />
-            {t('nav.profile')}
-          </Link>
-          <Link
             to="/settings"
             onClick={() => setOpen(false)}
-            className={buttonClass('ghost', 'w-full justify-start px-2.5 text-sm')}
+            className={buttonClass('ghost', 'mt-1 w-full justify-start px-2.5 text-sm')}
             role="menuitem"
           >
             <GearSix size={17} aria-hidden="true" />

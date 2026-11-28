@@ -50,6 +50,16 @@ export function addDays(date: string, amount: number): string {
   return formatDate(value.getUTCFullYear(), value.getUTCMonth() + 1, value.getUTCDate());
 }
 
+export function eachDate(from: string, to: string): string[] {
+  const dates: string[] = [];
+  let current = from;
+  while (current <= to) {
+    dates.push(current);
+    current = addDays(current, 1);
+  }
+  return dates;
+}
+
 export function weekdayIndex(date: string): number {
   const { year, month, day } = parseDate(date);
   return (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;

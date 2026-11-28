@@ -99,7 +99,10 @@ export const HabitCard = memo(function HabitCard({
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-3 text-xs">
-        <span className="flex items-center gap-1 text-xs font-semibold text-warning-700 dark:text-warning-500">
+        <span
+          className="flex items-center gap-1 text-xs font-semibold text-warning-700 dark:text-warning-500"
+          title={t('dashboard.streak', { count: habit.streak })}
+        >
           <Flame size={14} weight="fill" aria-hidden="true" />
           {habit.streak}
         </span>

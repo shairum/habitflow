@@ -1,11 +1,11 @@
-import { SignOut } from '@phosphor-icons/react';
+﻿import { SignOut } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
 import { Avatar } from './Avatar';
 import { Logo } from './Logo';
-import { navigationItems } from './navigation';
+import { sidebarNavigationItems } from './navigation';
 
 export function Sidebar() {
   const { t } = useTranslation();
@@ -24,7 +24,7 @@ export function Sidebar() {
       </div>
 
       <nav className="mt-8 flex flex-1 flex-col gap-1" aria-label="Main navigation">
-        {navigationItems.map(({ to, labelKey, icon: Icon, end }) => (
+        {sidebarNavigationItems.map(({ to, labelKey, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}

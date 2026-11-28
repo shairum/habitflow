@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useParams } from 'react-router-dom';
 
 import { HabitCalendar } from '../components/habits/HabitCalendar';
+import { HabitWeekChart } from '../components/habits/HabitWeekChart';
 import { HabitNotes } from '../components/habits/HabitNotes';
 import { buttonClass } from '../components/ui/buttonStyles';
 import { QueryState } from '../components/ui/QueryState';
@@ -115,6 +116,8 @@ export default function HabitDetailPage() {
               <StatCard icon={Trophy} label={t('detail.bestStreak')} value={habit.bestStreak} />
               <StatCard icon={CheckCircle} label={t('detail.totalDone')} value={habit.totalDone} />
             </section>
+
+            <HabitWeekChart habit={habit} timeZone={timeZone} today={today} />
 
             <div className="grid gap-4 xl:grid-cols-[1.25fr_0.75fr]">
               <HabitCalendar habit={habit} timeZone={timeZone} today={today} />
